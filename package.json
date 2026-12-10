@@ -12,6 +12,13 @@
     "profile-guided"
   ],
   "license": "MIT",
+  "author": "Abdelfatah Ashour",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abdelfatah-ashour/vite-plugin-split-profiler.git"
+  },
+  "bugs": "https://github.com/abdelfatah-ashour/vite-plugin-split-profiler/issues",
+  "homepage": "https://github.com/abdelfatah-ashour/vite-plugin-split-profiler#readme",
   "type": "module",
   "exports": {
     ".": {
@@ -33,7 +40,8 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit && tsc --noEmit -p example",
     "test": "vitest run",
-    "prepublishOnly": "pnpm run typecheck && pnpm test && rm -rf dist && pnpm run build",
+    "check": "pnpm run typecheck && pnpm test",
+    "prepublishOnly": "pnpm run check && rm -rf dist && pnpm run build",
     "example:profile": "SPLIT_PROFILE=1 vite build example",
     "example:preview": "vite preview example --port 4317 --strictPort",
     "example:build": "vite build example"
@@ -45,7 +53,9 @@
     "magic-string": "^1.4.5"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
     "@types/node": "^26.6.11",
+    "publint": "^0.3.25",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"

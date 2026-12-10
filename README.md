@@ -114,5 +114,10 @@ pnpm example:build     # normal build + report
 ```bash
 pnpm test        # unit tests + builds of ./example
 pnpm typecheck
+pnpm check       # both of the above
 pnpm build       # emits dist/
 ```
+
+### Releasing
+
+Bump `version` in `package.json` (for example `npm version minor`), then push to `main`. The [Release workflow](.github/workflows/npm-publish.yml) sees that npm doesn't have that version yet. It runs `pnpm check`, builds, publishes to npm through [trusted publishing](https://docs.npmjs.com/trusted-publishers/) (no npm token is stored), and creates a GitHub release. Versions with a pre-release suffix, such as `0.2.0-beta.0`, go to the `next` dist-tag.

@@ -1,0 +1,139 @@
+# Publishes to npm whenever main gets a package.json version that npm doesn't have yet.
+# To release: bump "version" in package.json (e.g. `npm version minor`), then push or merge
+# to main. Pushes that don't change the version are skipped.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Never run two releases at once, and never cancel one halfway through.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      dist-tag: ${{ steps.version.outputs.dist-tag }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+      publish: ${{ steps.version.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Read version and check npm
+        id: version
+        run: |
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+          # Pre-release versions (e.g. 0.2.0-beta.0) go to the "next" dist-tag.
+          if [[ "$version" == *-* ]]; then
+            echo "dist-tag=next" >> "$GITHUB_OUTPUT"
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "dist-tag=latest" >> "$GITHUB_OUTPUT"
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          if npm view "$name@$version" version > /dev/null 2>&1; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::$name@$version is already on npm, so there is nothing to publish."
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Publishing $name@$version."
+          fi
+
+  # Type-checks and runs the tests (`pnpm run check`).
+  check:
+    needs: version
+    if: needs.version.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm run check
+
+  release:
+    needs: [version, check]
+    # Also runs when check was skipped because npm already has the version, so a re-run fills in
+    # a release that failed to be created last time. Never runs when check failed.
+    if: ${{ !cancelled() && needs.version.result == 'success' && (needs.check.result == 'success' || needs.check.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the git tag and GitHub release
+      id-token: write # npm trusted publishing (OIDC)
+    env:
+      PUBLISH: ${{ needs.version.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - if: env.PUBLISH == 'true'
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v7
+        with:
+          # Trusted publishing needs Node >= 22.14 and npm >= 11.5.1; Node 24 ships both.
+          node-version: 24
+          registry-url: https://registry.npmjs.org/
+
+      - if: env.PUBLISH == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - if: env.PUBLISH == 'true'
+        run: pnpm run build
+
+      # The package is ESM only, like Vite 8, so CommonJS resolution is not checked.
+      - name: Validate package shape
+        if: env.PUBLISH == 'true'
+        run: pnpm exec publint && pnpm exec attw --pack . --profile esm-only
+
+      # Authenticates through npm trusted publishing (OIDC), so no npm token is stored. npm adds
+      # provenance only for public repositories, so none is attached while this repo is private.
+      # The check job and the build above already ran, so prepublishOnly is skipped. If npm
+      # refuses the publish, re-run with --loglevel verbose to see the OIDC token exchange error.
+      - name: Publish to npm
+        if: env.PUBLISH == 'true'
+        run: npm publish --ignore-scripts --access public --tag "${{ needs.version.outputs.dist-tag }}"
+
+      # Runs even when npm already has the version, so a re-run fills in a release that
+      # failed to be created last time.
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ needs.version.outputs.version }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG already exists."
+            exit 0
+          fi
+          if [[ "$PRERELEASE" == "true" ]]; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes --prerelease
+          else
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+          fi
