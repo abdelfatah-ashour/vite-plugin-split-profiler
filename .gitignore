@@ -1,0 +1,5 @@
+node_modules
+dist
+example/dist
+example/.split-profile
+.claude/settings.local.json

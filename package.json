@@ -1,0 +1,52 @@
+{
+  "name": "vite-plugin-split-profiler",
+  "version": "0.1.0",
+  "description": "Profile-guided code-splitting advice for Vite: finds code in your initial chunks that real sessions never use, and lazy chunks that load on every visit.",
+  "keywords": [
+    "vite",
+    "vite-plugin",
+    "code-splitting",
+    "lazy-loading",
+    "bundle-size",
+    "performance",
+    "profile-guided"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./playwright": {
+      "types": "./dist/playwright.d.ts",
+      "import": "./dist/playwright.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p example",
+    "test": "vitest run",
+    "example:profile": "SPLIT_PROFILE=1 vite build example",
+    "example:preview": "vite preview example --port 4317 --strictPort",
+    "example:build": "vite build example"
+  },
+  "peerDependencies": {
+    "vite": "^8.0.0"
+  },
+  "dependencies": {
+    "magic-string": "^1.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
