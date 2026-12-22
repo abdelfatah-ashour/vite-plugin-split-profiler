@@ -1,6 +1,6 @@
 {
-  "name": "vite-plugin-split-profiler",
-  "version": "0.3.0",
+  "name": "@luffyts/vite-plugin-split-profiler",
+  "version": "0.3.1",
   "description": "Profile-guided code-splitting advice for Vite: finds code in your initial chunks that real sessions never use, and lazy chunks that load on every visit.",
   "keywords": [
     "vite",
