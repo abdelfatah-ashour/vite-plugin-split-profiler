@@ -1,6 +1,6 @@
 # vite-plugin-split-profiler
 
-Profile-guided code-splitting advice for Vite.
+**A Vite plugin that finds unused JavaScript in your initial bundle** and tells you what to code-split, based on real user sessions.
 
 Bundle analyzers show how big your code is. This plugin shows whether your users actually **use** it. It records real sessions against an instrumented build, then reports on your normal build:
 
