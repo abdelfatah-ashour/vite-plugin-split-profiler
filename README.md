@@ -25,17 +25,15 @@ Lazy chunks that load on almost every visit (≥ 90% of sessions, median ≤ 200
 ## Installation
 
 ```bash
-npm install -D @luffyts/vite-plugin-split-profiler
+npm install -D vite-plugin-split-profiler
 ```
-
-This package was called `vite-plugin-split-profiler` up to version 0.3.0. To move, change the name in your `package.json` and imports.
 
 ## Usage
 
 ```ts
 // vite.config.ts
 import { defineConfig } from 'vite'
-import splitProfiler from '@luffyts/vite-plugin-split-profiler'
+import splitProfiler from 'vite-plugin-split-profiler'
 
 export default defineConfig({
   plugins: [splitProfiler({ autoPreloadHotChunks: true })],
@@ -58,7 +56,7 @@ Run the e2e suite against the profile build and save each test's session:
 
 ```ts
 import { test } from '@playwright/test'
-import { recordSplitProfile } from '@luffyts/vite-plugin-split-profiler/playwright'
+import { recordSplitProfile } from 'vite-plugin-split-profiler/playwright'
 
 test.afterEach(async ({ page }) => {
   await recordSplitProfile(page, { root: process.cwd() })

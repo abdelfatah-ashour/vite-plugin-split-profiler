@@ -11,7 +11,7 @@ import { stateInit } from './instrument.ts'
  * is read through `globalThis`.
  *
  * In tests, `window.__SPLIT_PROFILE__.snapshot()` returns the same data, and
- * `recordSplitProfile(page)` from `@luffyts/vite-plugin-split-profiler/playwright` saves it.
+ * `recordSplitProfile(page)` from `vite-plugin-split-profiler/playwright` saves it.
  */
 export function runtimeScript(endpoint: string, build: string): string {
   const url = JSON.stringify(endpoint)
