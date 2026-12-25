@@ -1,6 +1,6 @@
 {
-  "name": "@luffyts/vite-plugin-split-profiler",
-  "version": "0.3.2",
+  "name": "vite-plugin-split-profiler",
+  "version": "0.3.3",
   "description": "Vite plugin for code splitting: finds unused JavaScript in your initial bundle, and lazy chunks that load on every visit, by recording real user sessions.",
   "keywords": [
     "vite",
